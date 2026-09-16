@@ -1,0 +1,14 @@
+.Rhistory
+.RData
+.Ruserdata
+*.Rproj.user/
+
+# RStudio project user data
+.Rproj.user/
+
+# Raw data
+data/*.csv
+
+# Temporary files
+*.tmp
+*.temp
