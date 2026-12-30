@@ -1,14 +1,13 @@
+# macOS files
+.DS_Store
+
+# Data files
+data/
+
+# R temporary files
 .Rhistory
 .RData
 .Ruserdata
-*.Rproj.user/
 
-# RStudio project user data
+# RStudio files
 .Rproj.user/
-
-# Raw data
-data/*.csv
-
-# Temporary files
-*.tmp
-*.temp

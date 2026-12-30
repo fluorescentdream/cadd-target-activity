@@ -20,7 +20,7 @@ glimpse(activities)
 problems(activities)
 
 activities %>%
-  count('Standard Relation', 'Standard Units', 'BAO Label')
+  count(`Standard Relation`, `Standard Units`, `BAO Label`)
 
 # 12,540 measurements from 9,036 unique molecules. some were tested multiple times
 clean_candidates <- activities %>%
@@ -28,9 +28,11 @@ clean_candidates <- activities %>%
     `Standard Relation` == "'='",
     `Standard Units` == "nM",
     `BAO Label` == "single protein format",
+    `Standard Type` == "IC50",
     !is.na(Smiles),
     !is.na(`Standard Value`)
   ) %>%
+  # makes the values easier to work with in a regression model
   mutate(
     pIC50 = 9 - log10(`Standard Value`)
   )
@@ -41,6 +43,7 @@ clean_candidates <- clean_candidates %>%
 
 summary(clean_candidates$pIC50)
 
+# single molecule can have multiple activity measurements in ChEMBL
 clean_candidates %>%
   group_by(`Molecule ChEMBL ID`) %>%
   summarise(
@@ -62,3 +65,50 @@ molecule_data <- clean_candidates %>%
     measurements = n(),
     .groups = "drop"
   )
+
+# Check dimensions
+dim(molecule_data)
+
+# Inspect columns and data types
+glimpse(molecule_data)
+
+# Check missing values
+colSums(is.na(molecule_data))
+
+# Check for duplicate molecules
+n_distinct(molecule_data$`Molecule ChEMBL ID`)
+
+# Look at activity distribution
+summary(molecule_data$pIC50)
+
+pIC50_plot<- ggplot(molecule_data, aes(x = pIC50)) +
+  geom_histogram(
+    bins = 30,
+    fill = "steelblue",
+    color = "white"
+  ) +
+  labs(
+    title = "Distribution of JAK2 pIC50 Values",
+    x = "pIC50",
+    y = "Number of Molecules"
+  ) +
+  theme_minimal()
+
+dir.create(
+  "data/processed",
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+write_csv(
+  molecule_data,
+  "data/processed/jak2_molecule_data.csv"
+)
+
+ggsave(
+  "figures/jak2_pIC50_distribution.png",
+  plot = pIC50_plot,
+  width = 8,
+  height = 5,
+  dpi = 300
+)
